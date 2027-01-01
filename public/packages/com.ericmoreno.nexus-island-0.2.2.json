@@ -1,0 +1,21 @@
+{
+ "id": "com.ericmoreno.nexus-island",
+ "name": "NEXUS ISLAND",
+ "version": "0.2.2",
+ "author": "EricMorenoM",
+ "section": "Dynamic Island",
+ "description": "Emergency safe build. Gesture and panel hooks temporarily disabled after device stability issue.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Enable NEXUS ISLAND",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Safe mode: no gesture hooks or floating UI. The previous experimental build is withdrawn."
+  }
+ ],
+ "script": "/*\n * NEXUS ISLAND 0.2.2 — emergency safe build.\n * The previous experimental UIApplication sendEvent: hook caused excessive\n * work on the main thread and may have contributed to SpringBoard instability.\n * This build deliberately installs no hooks and creates no UI.\n * It is intended only to replace the unstable build while gesture handling\n * is redesigned using a narrowly-scoped, low-frequency mechanism.\n */\nlog(\"NEXUS ISLAND 0.2.2 safe mode loaded\", device.model, \"iOS\", device.system);\nonPrefs(() => log(\"NEXUS ISLAND preferences changed; safe mode remains active\"));\nonSwitch(on => log(\"NEXUS ISLAND\", on ? \"enabled (safe mode)\" : \"disabled\"));\n"
+}
