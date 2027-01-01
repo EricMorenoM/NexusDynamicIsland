@@ -1,13 +1,26 @@
 {
   "id": "com.ericmoreno.nexus-island",
   "name": "NEXUS ISLAND",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "EricMorenoM",
   "section": "Dynamic Island",
   "description": "Experimental downward-swipe launcher panel for Dynamic Island.",
   "prefs": [
-    { "key": "enabled", "title": "Enable NEXUS ISLAND", "kind": "switch", "default": true },
-    { "key": "showLabels", "title": "Show shortcut labels", "kind": "switch", "default": true },
-    { "kind": "note", "title": "Experimental: swipe down from the top-center area. App URL schemes may vary." }
+    {
+      "key": "enabled",
+      "title": "Enable NEXUS ISLAND",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "showLabels",
+      "title": "Show shortcut labels",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "kind": "note",
+      "title": "Experimental: swipe down from the top-center area. App URL schemes may vary."
+    }
   ]
 }
