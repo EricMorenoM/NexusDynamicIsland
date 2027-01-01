@@ -1,16 +1,27 @@
 {
  "name": "NEXUS ISLAND",
- "description": "A customizable Dynamic Island launcher with a dark Liquid Glass-inspired panel.",
+ "description": "Emergency safe build; experimental gesture hooks are temporarily disabled.",
  "packages": [
   {
    "id": "com.ericmoreno.nexus-island",
    "name": "NEXUS ISLAND",
-   "version": "0.2.1",
+   "version": "0.2.2",
    "author": "EricMorenoM",
-   "description": "Experimental downward-swipe launcher panel for Dynamic Island.",
    "section": "Dynamic Island",
-   "file": "packages/com.ericmoreno.nexus-island-0.2.1.json",
-   "sha256": "36546705f325e459a0dcdb90929bb2480f8300b61c0728e467603d495040dccb"
+   "description": "Emergency safe build. Gesture and panel hooks temporarily disabled after device stability issue.",
+   "prefs": [
+    {
+     "key": "enabled",
+     "title": "Enable NEXUS ISLAND",
+     "kind": "switch",
+     "default": false
+    },
+    {
+     "kind": "note",
+     "title": "Safe mode: no gesture hooks or floating UI. The previous experimental build is withdrawn."
+    }
+   ],
+   "file": "packages/com.ericmoreno.nexus-island-0.2.2.json"
   }
  ]
 }
