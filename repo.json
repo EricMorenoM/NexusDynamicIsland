@@ -1,14 +1,14 @@
 {
  "name": "NEXUS ISLAND",
- "description": "A customizable Dynamic Island launcher. Current release is an emergency safe build.",
+ "description": "Conservative Dynamic Island launcher prototype.",
  "packages": [
   {
    "id": "com.ericmoreno.nexus-island",
    "name": "NEXUS ISLAND",
-   "version": "0.2.2",
+   "version": "0.2.3",
    "author": "EricMorenoM",
    "section": "Dynamic Island",
-   "description": "Emergency safe build. Gesture and panel hooks temporarily disabled after device stability issue.",
+   "description": "Conservative Dynamic Island downward-swipe panel test.",
    "prefs": [
     {
      "key": "enabled",
@@ -18,10 +18,10 @@
     },
     {
      "kind": "note",
-     "title": "Safe mode: no gesture hooks or floating UI. The previous experimental build is withdrawn."
+     "title": "Experimental gesture test. Enable only after removing version 0.2.1 and confirming SpringBoard is stable."
     }
    ],
-   "script": "/*\n * NEXUS ISLAND 0.2.2 — emergency safe build.\n * The previous experimental UIApplication sendEvent: hook caused excessive\n * work on the main thread and may have contributed to SpringBoard instability.\n * This build deliberately installs no hooks and creates no UI.\n * It is intended only to replace the unstable build while gesture handling\n * is redesigned using a narrowly-scoped, low-frequency mechanism.\n */\nlog(\"NEXUS ISLAND 0.2.2 safe mode loaded\", device.model, \"iOS\", device.system);\nonPrefs(() => log(\"NEXUS ISLAND preferences changed; safe mode remains active\"));\nonSwitch(on => log(\"NEXUS ISLAND\", on ? \"enabled (safe mode)\" : \"disabled\"));\n"
+   "script": "/*\n * NEXUS ISLAND 0.2.3 — conservative gesture test.\n * Only observes touch events. No global window scans, no allTouches iteration,\n * no app launching, and no UI work until a qualifying swipe has ended.\n * If this still causes instability, disable the tweak and remove this hook.\n */\nlog(\"NEXUS ISLAND 0.2.3 loaded\", device.model, \"iOS\", device.system);\n\nlet tracking = false;\nlet startX = 0, startY = 0;\nlet targetWindow = null;\nlet islandPanel = null;\nlet lastAction = 0;\n\nfunction closePanel() {\n  if (islandPanel) {\n    islandPanel.removeFromSuperview();\n    islandPanel = null;\n  }\n}\nfunction openPanel(win) {\n  if (!win || islandPanel) return;\n  const screen = cls(\"UIScreen\").mainScreen();\n  const bounds = screen.bounds();\n  const width = Math.min(330, bounds[2] - 28);\n  const x = (bounds[2] - width) / 2;\n  const panel = cls(\"UIView\").alloc().initWithFrame_([x, 58, width, 116]);\n  panel.setBackgroundColor_(cls(\"UIColor\").colorWithWhite_alpha_(0.07, 0.96));\n  panel.layer().setCornerRadius_(26);\n  panel.layer().setBorderWidth_(1);\n  panel.layer().setBorderColor_(cls(\"UIColor\").colorWithWhite_alpha_(1, 0.18).CGColor());\n  panel.setUserInteractionEnabled_(false);\n\n  const title = cls(\"UILabel\").alloc().initWithFrame_([16, 12, width - 32, 24]);\n  title.setText_(\"NEXUS ISLAND\");\n  title.setTextColor_(cls(\"UIColor\").whiteColor());\n  title.setFont_(cls(\"UIFont\").boldSystemFontOfSize_(13));\n  title.setTextAlignment_(1);\n  panel.addSubview_(title);\n\n  const subtitle = cls(\"UILabel\").alloc().initWithFrame_([16, 43, width - 32, 42]);\n  subtitle.setText_(\"Gesture test successful\");\n  subtitle.setTextColor_(cls(\"UIColor\").whiteColor());\n  subtitle.setFont_(cls(\"UIFont\").systemFontOfSize_(12));\n  subtitle.setTextAlignment_(1);\n  panel.addSubview_(subtitle);\n\n  win.addSubview_(panel);\n  islandPanel = panel;\n  log(\"NEXUS ISLAND panel displayed\");\n}\n\nhook(\"UIApplication\", \"sendEvent:\", (app, orig, event) => {\n  if (!pref(\"enabled\")) return orig(event);\n  try {\n    // UIEventTypeTouches is 0. Ignore motion, keyboard and other events.\n    if (event.type() !== 0) return orig(event);\n    const touches = event.allTouches();\n    if (!touches || touches.count() === 0) return orig(event);\n    const touch = touches.anyObject();\n    if (!touch) return orig(event);\n\n    const phase = touch.phase();\n    if (phase === 0) {\n      const win = touch.window();\n      if (!win) { tracking = false; return orig(event); }\n      const point = touch.locationInView_(win);\n      const screen = cls(\"UIScreen\").mainScreen().bounds();\n      const inTopCenter = point[1] >= 0 && point[1] < 105 &&\n        Math.abs(point[0] - screen[2] / 2) < 105;\n      tracking = inTopCenter;\n      if (tracking) {\n        startX = point[0]; startY = point[1]; targetWindow = win;\n      }\n    } else if ((phase === 3 || phase === 4) && tracking) {\n      tracking = false;\n      const point = touch.locationInView_(targetWindow);\n      const dy = point[1] - startY;\n      const dx = Math.abs(point[0] - startX);\n      const now = Date.now();\n      if (phase === 3 && dy > 42 && dx < 85 && now - lastAction > 700) {\n        lastAction = now;\n        if (islandPanel) closePanel();\n        else openPanel(targetWindow);\n      }\n      targetWindow = null;\n    }\n  } catch (e) {\n    tracking = false;\n    targetWindow = null;\n    log(\"NEXUS ISLAND gesture error\", String(e));\n  }\n  return orig(event);\n});\n\nonPrefs(() => {\n  if (!pref(\"enabled\")) closePanel();\n  log(\"NEXUS ISLAND preferences changed\");\n});\nonSwitch(on => {\n  if (!on) closePanel();\n  log(\"NEXUS ISLAND\", on ? \"enabled\" : \"disabled\");\n});\n"
   }
  ]
 }
