@@ -1,0 +1,15 @@
+{
+ "name": "NEXUS ISLAND",
+ "description": "A customizable Dynamic Island launcher with a dark Liquid Glass-inspired panel.",
+ "packages": [
+  {
+   "id": "com.ericmoreno.nexus-island",
+   "name": "NEXUS ISLAND",
+   "version": "0.2.0",
+   "author": "EricMorenoM",
+   "description": "Experimental downward-swipe launcher panel for Dynamic Island.",
+   "section": "Dynamic Island",
+   "file": "packages/com.ericmoreno.nexus-island-0.2.0.json"
+  }
+ ]
+}
