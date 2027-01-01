@@ -1,26 +1,20 @@
 {
   "id": "com.ericmoreno.nexus-island",
   "name": "NEXUS ISLAND",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "author": "EricMorenoM",
   "section": "Dynamic Island",
-  "description": "Experimental downward-swipe launcher panel for Dynamic Island.",
+  "description": "Emergency safe build. Gesture and panel hooks temporarily disabled after device stability issue.",
   "prefs": [
     {
       "key": "enabled",
       "title": "Enable NEXUS ISLAND",
       "kind": "switch",
-      "default": true
-    },
-    {
-      "key": "showLabels",
-      "title": "Show shortcut labels",
-      "kind": "switch",
-      "default": true
+      "default": false
     },
     {
       "kind": "note",
-      "title": "Experimental: swipe down from the top-center area. App URL schemes may vary."
+      "title": "Safe mode: no gesture hooks or floating UI. The previous experimental build is withdrawn."
     }
   ]
 }
