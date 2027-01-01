@@ -1,0 +1,15 @@
+{
+  "id": "com.ericmoreno.nexus-island",
+  "name": "NEXUS ISLAND",
+  "version": "0.1.0",
+  "author": "EricMorenoM",
+  "section": "Dynamic Island",
+  "description": "A customizable launcher concept for Dynamic Island.",
+  "prefs": [
+    { "key": "enabled", "title": "Enable NEXUS ISLAND", "kind": "switch", "default": true },
+    { "key": "darkGlass", "title": "Dark Liquid Glass appearance", "kind": "switch", "default": true },
+    { "key": "showMedia", "title": "Show media player module", "kind": "switch", "default": true },
+    { "key": "columns", "title": "Shortcut columns", "kind": "choice", "default": "4", "options": ["3", "4"] },
+    { "kind": "note", "title": "Early development build. Gesture and interface support are not implemented yet." }
+  ]
+}
