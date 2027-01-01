@@ -41,15 +41,15 @@ function showPanel() {
     tile.addSubview_(makeLabel(symbols[i],[0,7,tw,34],23,0.5));
     if(pref("showLabels"))tile.addSubview_(makeLabel(shortcuts[i].title,[1,43,tw-2,22],10,0));
   }
-  panel.addSubview_(makeLabel("Swipe down again to close",[12,151,w-24,20],10,0));
+  panel.addSubview_(makeLabel("Tap outside to close",[12,151,w-24,20],10,0));
   panelWindow.addSubview_(panel); opened=true; log("NEXUS panel opened");
 }
 function handleTouch(t,win) {
   const phase=t.phase(), p=t.locationInView_(win), x=p[0], y=p[1];
   if(phase===0){
-    tracking=false; trackingPanelTap=false; startX=x; startY=y;
+    tracking=false; trackingPanelTap=false; trackingOutside=false; startX=x; startY=y;
     if(opened&&panel){const b=panel.frame();trackingPanelTap=x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3];}
-    if(!trackingPanelTap)tracking=y>=0&&y<115&&Math.abs(x-device.width/2)<105;
+    if(!trackingPanelTap){trackingOutside=opened;tracking=y>=0&&y<115&&Math.abs(x-device.width/2)<105&&!opened;}
     return;
   }
   if(phase!==3&&phase!==4)return;
@@ -61,6 +61,7 @@ function handleTouch(t,win) {
     if(ly>=60&&ly<=150){const cw=(b[2]-36)/4,i=Math.floor((lx-18)/cw);if(i>=0&&i<shortcuts.length){closePanel();openShortcut(i);}}
     return;
   }
+  if(trackingOutside){trackingOutside=false;closePanel();return;}
   if(!tracking)return; tracking=false;
   if(y-startY>38&&Math.abs(x-startX)<100){const now=Date.now();if(now-lastToggle>450){lastToggle=now;showPanel();}}
 }
