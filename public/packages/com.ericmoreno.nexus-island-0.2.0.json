@@ -1,0 +1,27 @@
+{
+ "id": "com.ericmoreno.nexus-island",
+ "name": "NEXUS ISLAND",
+ "version": "0.2.0",
+ "author": "EricMorenoM",
+ "section": "Dynamic Island",
+ "description": "Experimental downward-swipe launcher panel for Dynamic Island.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Enable NEXUS ISLAND",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "showLabels",
+   "title": "Show shortcut labels",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "Experimental: swipe down from the top-center area. App URL schemes may vary."
+  }
+ ],
+ "script": "log(\"NEXUS ISLAND 0.2.0 starting\", device.model, \"iOS\", device.system);\nlet panel = null, panelWindow = null, tracking = false, trackingPanelTap = false;\nlet startX = 0, startY = 0, opened = false, lastToggle = 0;\nconst shortcuts = [\n  { title: \"Spotify\", url: \"spotify://\" },\n  { title: \"Camera\", url: \"camera://\" },\n  { title: \"Photos\", url: \"photos-redirect://\" },\n  { title: \"Settings\", url: \"App-prefs:\" }\n];\nfunction color(r,g,b,a) { return cls(\"UIColor\").colorWithRed_green_blue_alpha_(r/255,g/255,b/255,a); }\nfunction makeLabel(text,frame,size,weight) {\n  const v=cls(\"UILabel\").alloc().initWithFrame_(frame);\n  v.setText_(text); v.setTextColor_(color(255,255,255,0.96));\n  v.setBackgroundColor_(cls(\"UIColor\").clearColor()); v.setTextAlignment_(1);\n  v.setFont_(cls(\"UIFont\").systemFontOfSize_weight_(size,weight||0)); v.setUserInteractionEnabled_(false);\n  return v;\n}\nfunction closePanel() { if(panel){panel.removeFromSuperview();panel=null;} opened=false; }\nfunction openShortcut(i) {\n  const item=shortcuts[i]; if(!item)return;\n  try { cls(\"UIApplication\").sharedApplication().openURL_(cls(\"NSURL\").URLWithString_(item.url)); log(\"NEXUS opened\",item.title); }\n  catch(e) { log(\"NEXUS could not open\",item.title,String(e)); }\n}\nfunction showPanel() {\n  if(!pref(\"enabled\"))return;\n  if(opened&&panel){closePanel();return;}\n  const wins=views(\"UIWindow\"); if(!wins||!wins.length){log(\"NEXUS: no visible window\");return;}\n  panelWindow=wins[wins.length-1];\n  const b=panelWindow.bounds(), sw=b[2], w=Math.min(330,sw-28), h=184, x=(sw-w)/2, y=62;\n  panel=cls(\"UIView\").alloc().initWithFrame_([x,y,w,h]);\n  panel.setBackgroundColor_(color(17,18,24,0.96)); panel.setUserInteractionEnabled_(false);\n  panel.layer().setCornerRadius_(27); panel.layer().setBorderWidth_(1);\n  panel.layer().setBorderColor_(color(255,255,255,0.16).CGColor()); panel.layer().setMasksToBounds_(true);\n  panel.addSubview_(makeLabel(\"NEXUS ISLAND\",[16,12,w-32,25],13,0.6));\n  panel.addSubview_(makeLabel(\"QUICK ACCESS\",[16,35,w-32,16],9,0));\n  const cw=(w-36)/4, symbols=[\"♫\",\"●\",\"▧\",\"⚙\"];\n  for(let i=0;i<shortcuts.length;i++){\n    const tw=cw-7, tile=cls(\"UIView\").alloc().initWithFrame_([18+i*cw,66,tw,76]);\n    tile.setBackgroundColor_(color(255,255,255,0.09)); tile.layer().setCornerRadius_(17);\n    tile.setUserInteractionEnabled_(false); panel.addSubview_(tile);\n    tile.addSubview_(makeLabel(symbols[i],[0,7,tw,34],23,0.5));\n    if(pref(\"showLabels\"))tile.addSubview_(makeLabel(shortcuts[i].title,[1,43,tw-2,22],10,0));\n  }\n  panel.addSubview_(makeLabel(\"Swipe down again to close\",[12,151,w-24,20],10,0));\n  panelWindow.addSubview_(panel); opened=true; log(\"NEXUS panel opened\");\n}\nfunction handleTouch(t,win) {\n  const phase=t.phase(), p=t.locationInView_(win), x=p[0], y=p[1];\n  if(phase===0){\n    tracking=false; trackingPanelTap=false; startX=x; startY=y;\n    if(opened&&panel){const b=panel.frame();trackingPanelTap=x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3];}\n    if(!trackingPanelTap)tracking=y>=0&&y<115&&Math.abs(x-device.width/2)<105;\n    return;\n  }\n  if(phase!==3&&phase!==4)return;\n  if(trackingPanelTap&&opened&&panel){\n    trackingPanelTap=false; const b=panel.frame();\n    const inside=x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3];\n    if(!inside){closePanel();return;}\n    const lx=x-b[0],ly=y-b[1];\n    if(ly>=60&&ly<=150){const cw=(b[2]-36)/4,i=Math.floor((lx-18)/cw);if(i>=0&&i<shortcuts.length){closePanel();openShortcut(i);}}\n    return;\n  }\n  if(!tracking)return; tracking=false;\n  if(y-startY>38&&Math.abs(x-startX)<100){const now=Date.now();if(now-lastToggle>450){lastToggle=now;showPanel();}}\n}\nhook(\"UIApplication\",\"sendEvent:\",(app,orig,event)=>{\n  try{\n    if(pref(\"enabled\")){\n      const touches=event.allTouches(),wins=views(\"UIWindow\"),win=wins&&wins.length?wins[wins.length-1]:null;\n      if(touches&&touches.length&&win)for(const t of touches)handleTouch(t,win);\n    }\n  }catch(e){log(\"NEXUS touch error\",String(e));}\n  return orig(event);\n});\nonPrefs(()=>{if(!pref(\"enabled\"))closePanel();log(\"NEXUS preferences updated\");});\nonSwitch(on=>{if(!on)closePanel();log(\"NEXUS\",on?\"enabled\":\"disabled\");});\nlog(\"NEXUS ready: swipe down from top-center\");\n"
+}
