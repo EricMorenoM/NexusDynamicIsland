@@ -5,11 +5,11 @@
   {
    "id": "com.ericmoreno.nexus-island",
    "name": "NEXUS ISLAND",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "author": "EricMorenoM",
    "description": "Experimental downward-swipe launcher panel for Dynamic Island.",
    "section": "Dynamic Island",
-   "file": "packages/com.ericmoreno.nexus-island-0.2.0.json"
+   "file": "packages/com.ericmoreno.nexus-island-0.2.1.json"
   }
  ]
 }
